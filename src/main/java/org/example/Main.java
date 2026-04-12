@@ -1,17 +1,45 @@
 package org.example;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+import org.example.clips.ClipsService;
+import org.example.model.Mieszkanie;
+import java.util.List;
+
 public class Main {
     public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
+        ClipsService service = new ClipsService();
+
+        try {
+            service.init();
+
+            // dane
+            service.addMieszkanie(1, "Warszawa", 2500, 2);
+            service.addMieszkanie(2, "Warszawa", 4000, 3);
+            service.addMieszkanie(3, "Krakow", 2000, 2);
+
+            // preferencje
+            service.setPreferencje("Warszawa", 3000, 2);
+
+            // uruchomienie reguł
+            service.run();
+
+            System.out.println("=== OFERTY ===");
+
+            for (String o : service.getOferty()) {
+                System.out.println(o);
+            }
+
+//            List<Mieszkanie> wyniki = service.getDopasowaneMieszkania();
+//
+//            System.out.println("=== DOPASOWANE MIESZKANIA ===");
+//            for (Mieszkanie m : wyniki) {
+//                System.out.println(m);
+//            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            service.destroy();
         }
     }
 }
