@@ -1,25 +1,38 @@
 package org.example.model;
 
 public class Mieszkanie {
-    public int id;
-    public String miasto;
-    public int cena;
-    public int pokoje;
 
-    public Mieszkanie(int id, String miasto, int cena, int pokoje) {
+    public int id;
+    public int metraz;
+    public int pokoje;
+    public String garaz;
+    public int cena;
+    public int score;
+
+    public Mieszkanie(int id,
+                      int metraz,
+                      int pokoje,
+                      String garaz,
+                      int cena,
+                      int score) {
+
         this.id = id;
-        this.miasto = miasto;
-        this.cena = cena;
+        this.metraz = metraz;
         this.pokoje = pokoje;
+        this.garaz = garaz;
+        this.cena = cena;
+        this.score = score;
     }
 
     @Override
     public String toString() {
         return "Mieszkanie{" +
                 "id=" + id +
-                ", miasto='" + miasto + '\'' +
-                ", cena=" + cena +
+                ", metraz=" + metraz +
                 ", pokoje=" + pokoje +
+                ", garaz='" + garaz + '\'' +
+                ", cena=" + cena +
+                ", score=" + score +
                 '}';
     }
 }

@@ -1,9 +1,13 @@
 package org.example.clips;
+
 import net.sf.clipsrules.jni.*;
 import org.example.model.Mieszkanie;
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ClipsService {
+
     private Environment clips;
 
     public ClipsService() {
@@ -11,27 +15,68 @@ public class ClipsService {
     }
 
     public void init() throws CLIPSException {
+
         clips.clear();
-        clips.load("src/resources/clips/templates.clp");
-        clips.load("src/resources/clips/rules.clp");
+
+        clips.load("src/main/resources/clips/templates.clp");
+        clips.load("src/main/resources/clips/rules.clp");
+        clips.load("src/main/resources/clips/weights.clp");
+
         clips.reset();
     }
 
-    public void addMieszkanie(int id, String miasto, int cena, int pokoje) throws CLIPSException {
+    public void addMieszkanie(int id,
+                              int metraz,
+                              int pokoje,
+                              String garaz,
+                              int cena) throws CLIPSException {
+
         String fact = String.format(
-                "(mieszkanie (id %d) (miasto \"%s\") (cena %d) (pokoje %d))",
-                id, miasto, cena, pokoje
+                "(mieszkanie " +
+                        "(id %d) " +
+                        "(metraz %d) " +
+                        "(pokoje %d) " +
+                        "(garaz %s) " +
+                        "(cena %d))",
+
+                id,
+                metraz,
+                pokoje,
+                garaz,
+                cena
         );
-//        System.out.println(fact);
+
+        System.out.println(fact);
+
         clips.assertString(fact);
     }
 
-    public void setPreferencje(String miasto, int maxCena, int minPokoje) throws CLIPSException {
+    public void setPreferencje(int minMetraz,
+                               int maxMetraz,
+                               int pokoje,
+                               String garaz,
+                               int minCena,
+                               int maxCena) throws CLIPSException {
+
         String fact = String.format(
-                "(preferencje (miasto \"%s\") (max_cena %d) (min_pokoje %d))",
-                miasto, maxCena, minPokoje
+                "(preferencje " +
+                        "(min_metraz %d) " +
+                        "(max_metraz %d) " +
+                        "(pokoje %d) " +
+                        "(garaz %s) " +
+                        "(min_cena %d) " +
+                        "(max_cena %d))",
+
+                minMetraz,
+                maxMetraz,
+                pokoje,
+                garaz,
+                minCena,
+                maxCena
         );
-//        System.out.println(fact);
+
+        System.out.println(fact);
+
         clips.assertString(fact);
     }
 
@@ -39,27 +84,58 @@ public class ClipsService {
         clips.run();
     }
 
-    public List<Mieszkanie> getDopasowaneMieszkania() throws CLIPSException {
+    public List<Mieszkanie> getWyniki() throws CLIPSException {
 
-        List<Mieszkanie> lista = new ArrayList<>();
+        List<Mieszkanie> out = new ArrayList<>();
 
-        MultifieldValue facts = (MultifieldValue) clips.eval(
-                "(find-all-facts ((?f mieszkanie)) (eq ?f:dopasowane TRUE))"
+        PrimitiveValue pv = clips.eval(
+                "(find-all-facts ((?f mieszkanie)) TRUE)"
         );
+
+        MultifieldValue facts = (MultifieldValue) pv;
 
         for (int i = 0; i < facts.size(); i++) {
 
-            FactAddressValue fact = (FactAddressValue) facts.get(i);
+            FactAddressValue f =
+                    (FactAddressValue) facts.get(i);
 
-            int id = Integer.parseInt(fact.getSlotValue("id").toString());
-            int cena = Integer.parseInt(fact.getSlotValue("cena").toString());
-            int pokoje = Integer.parseInt(fact.getSlotValue("pokoje").toString());
-            String miasto = fact.getSlotValue("miasto").toString().replace("\"", "");
+            int id =
+                    Integer.parseInt(
+                            f.getSlotValue("id").toString());
 
-            lista.add(new Mieszkanie(id, miasto, cena, pokoje));
+            int metraz =
+                    Integer.parseInt(
+                            f.getSlotValue("metraz").toString());
+
+            int pokoje =
+                    Integer.parseInt(
+                            f.getSlotValue("pokoje").toString());
+
+            String garaz =
+                    f.getSlotValue("garaz")
+                            .toString();
+
+            int cena =
+                    Integer.parseInt(
+                            f.getSlotValue("cena").toString());
+
+            int score =
+                    Integer.parseInt(
+                            f.getSlotValue("score").toString());
+
+            out.add(
+                    new Mieszkanie(
+                            id,
+                            metraz,
+                            pokoje,
+                            garaz,
+                            cena,
+                            score
+                    )
+            );
         }
 
-        return lista;
+        return out;
     }
 
     public void destroy() {
@@ -67,28 +143,5 @@ public class ClipsService {
             clips.destroy();
         } catch (Exception ignored) {
         }
-    }
-
-    public List<String> getOferty() throws CLIPSException {
-
-        List<String> out = new ArrayList<>();
-
-        MultifieldValue facts = (MultifieldValue) clips.eval(
-                "(find-all-facts ((?f oferta)) TRUE)"
-        );
-
-        for (int i = 0; i < facts.size(); i++) {
-
-            FactAddressValue f = (FactAddressValue) facts.get(i);
-
-            String line =
-                    "Mieszkanie=" + f.getSlotValue("mieszkanie_id") +
-                            ", parking=" + f.getSlotValue("parking") +
-                            ", cena=" + f.getSlotValue("cena_koncowa");
-
-            out.add(line);
-        }
-
-        return out;
     }
 }
