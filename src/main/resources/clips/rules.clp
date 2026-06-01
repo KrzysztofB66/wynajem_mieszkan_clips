@@ -1,101 +1,106 @@
-(defrule score-metraz
-
-   ?m <- (mieszkanie
-            (metraz ?metraz)
-            (score ?score)
-            (metraz_done FALSE))
-
-   (preferencje
-      (min_metraz ?min)
-      (max_metraz ?max))
-
-   (waga
-      (cecha metraz)
-      (wartosc ?waga))
-
-   (test (>= ?metraz ?min))
-   (test (<= ?metraz ?max))
-
-=>
-
-   (modify ?m
-      (score (+ ?score ?waga))
-      (metraz_done TRUE))
+(deffacts start
 )
 
-
-
-(defrule score-pokoje
-
-   ?m <- (mieszkanie
-            (pokoje ?p)
-            (score ?score)
-            (pokoje_done FALSE))
-
-   (preferencje
-      (pokoje ?pref))
-
-   (waga
-      (cecha pokoje)
-      (wartosc ?waga))
-
-   (test (= ?p ?pref))
-
-=>
-
-   (modify ?m
-      (score (+ ?score ?waga))
-      (pokoje_done TRUE))
+(deftemplate attribute
+   (slot name)
+   (slot value)
+   (slot certainty (default 100))
 )
 
-
-
-(defrule score-garaz
-
-   ?m <- (mieszkanie
-            (garaz ?g)
-            (score ?score)
-            (garaz_done FALSE))
-
+(defrule metraz-rule
+   (mieszkanie
+      (id ?id)
+      (metraz ?m))
    (preferencje
-      (garaz ?pref))
-
-   (waga
-      (cecha garaz)
-      (wartosc ?waga))
-
-   (test (eq ?g ?pref))
-
+      (min_metraz ?minm)
+      (max_metraz ?maxm))
 =>
+   (if (and (>= ?m ?minm) (<= ?m ?maxm))
+      then (bind ?punkty 40)
+      else (bind ?punkty (- 40 (/ (min (abs (- ?m ?minm)) (abs (- ?m ?maxm))) 2))))
 
-   (modify ?m
-      (score (+ ?score ?waga))
-      (garaz_done TRUE))
+   (if (< ?punkty 0) then (bind ?punkty 0))
+
+   (assert
+      (attribute
+         (name mieszkanie)
+         (value ?id)
+         (certainty ?punkty)))
 )
 
-
-
-(defrule score-cena
-
-   ?m <- (mieszkanie
-            (cena ?c)
-            (score ?score)
-            (cena_done FALSE))
-
+(defrule pokoje-rule
+   (mieszkanie
+      (id ?id)
+      (pokoje ?p))
    (preferencje
-      (min_cena ?min)
-      (max_cena ?max))
-
-   (waga
-      (cecha cena)
-      (wartosc ?waga))
-
-   (test (>= ?c ?min))
-   (test (<= ?c ?max))
-
+      (pokoje ?prefp))
 =>
+   (bind ?punkty (- 25 (* (abs (- ?p ?prefp)) 10)))
 
-   (modify ?m
-      (score (+ ?score ?waga))
-      (cena_done TRUE))
+   (if (< ?punkty 0) then (bind ?punkty 0))
+
+   (assert
+      (attribute
+         (name mieszkanie)
+         (value ?id)
+         (certainty ?punkty)))
+)
+
+(defrule garaz-rule
+   (mieszkanie
+      (id ?id)
+      (garaz ?g))
+   (preferencje
+      (garaz ?prefg))
+=>
+   (if (eq ?g ?prefg)
+      then (bind ?punkty 15)
+      else (bind ?punkty 0))
+
+   (assert
+      (attribute
+         (name mieszkanie)
+         (value ?id)
+         (certainty ?punkty)))
+)
+
+(defrule cena-rule
+   (mieszkanie
+      (id ?id)
+      (cena ?c))
+   (preferencje
+      (min_cena ?minc)
+      (max_cena ?maxc))
+=>
+   (if (and (>= ?c ?minc) (<= ?c ?maxc))
+      then (bind ?punkty 20)
+      else
+         (if (< ?c ?minc)
+            then (bind ?punkty (+ 20 (/ (- ?minc ?c) 100)))
+            else (bind ?punkty (- 20 (/ (- ?c ?maxc) 50)))))
+
+   (if (< ?punkty 0) then (bind ?punkty 0))
+   (if (> ?punkty 25) then (bind ?punkty 25))
+
+   (assert
+      (attribute
+         (name mieszkanie)
+         (value ?id)
+         (certainty ?punkty)))
+)
+
+(defrule combine-certainties
+   ?f1 <- (attribute
+               (name mieszkanie)
+               (value ?id)
+               (certainty ?c1))
+   ?f2 <- (attribute
+               (name mieszkanie)
+               (value ?id)
+               (certainty ?c2))
+   (test (neq ?f1 ?f2))
+=>
+   (retract ?f1)
+   (modify ?f2
+      (certainty (+ ?c1 ?c2)))
 )

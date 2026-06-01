@@ -4,13 +4,6 @@
    (slot pokoje (type INTEGER))
    (slot garaz (type SYMBOL))
    (slot cena (type INTEGER))
-
-   (slot score (type INTEGER) (default 0))
-
-   (slot metraz_done (type SYMBOL) (default FALSE))
-   (slot pokoje_done (type SYMBOL) (default FALSE))
-   (slot garaz_done (type SYMBOL) (default FALSE))
-   (slot cena_done (type SYMBOL) (default FALSE))
 )
 
 (deftemplate preferencje
@@ -22,7 +15,8 @@
    (slot max_cena (type INTEGER))
 )
 
-(deftemplate waga
-   (slot cecha (type SYMBOL))
-   (slot wartosc (type INTEGER))
+(deftemplate attribute
+   (slot name)
+   (slot value)
+   (slot certainty)
 )

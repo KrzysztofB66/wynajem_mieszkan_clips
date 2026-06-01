@@ -24,20 +24,23 @@ public class MainWindow extends JFrame {
 
         service = new ClipsService();
 
+        Font globalFont = new Font("Arial", Font.PLAIN, 18);
+
+        UIManager.put("Label.font", globalFont);
+        UIManager.put("TextField.font", globalFont);
+        UIManager.put("Button.font", globalFont);
+        UIManager.put("ComboBox.font", globalFont);
+        UIManager.put("TextArea.font", globalFont);
+        UIManager.put("OptionPane.messageFont", globalFont);
+        UIManager.put("OptionPane.buttonFont", globalFont);
+
         try {
             service.init();
-
-            service.addMieszkanie(1, 55, 2, "TRUE", 2500);
-            service.addMieszkanie(2, 70, 3, "FALSE", 4000);
-            service.addMieszkanie(3, 52, 2, "TRUE", 2800);
-            service.addMieszkanie(4, 40, 1, "FALSE", 1800);
-            service.addMieszkanie(5, 58, 2, "TRUE", 3200);
-
         } catch (Exception e) {
             e.printStackTrace();
         }
 
-        setTitle("System Wynajmu Mieszkan - CLIPS");
+        setTitle("Wynajem Mieszkań");
         setSize(700, 500);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
@@ -48,11 +51,11 @@ public class MainWindow extends JFrame {
         JPanel formPanel = new JPanel();
         formPanel.setLayout(new GridLayout(7, 2, 5, 5));
 
-        formPanel.add(new JLabel("Min metraz:"));
+        formPanel.add(new JLabel("Min metraż:"));
         minMetrazField = new JTextField();
         formPanel.add(minMetrazField);
 
-        formPanel.add(new JLabel("Max metraz:"));
+        formPanel.add(new JLabel("Max metraż:"));
         maxMetrazField = new JTextField();
         formPanel.add(maxMetrazField);
 
@@ -60,7 +63,7 @@ public class MainWindow extends JFrame {
         pokojeField = new JTextField();
         formPanel.add(pokojeField);
 
-        formPanel.add(new JLabel("Garaz:"));
+        formPanel.add(new JLabel("Garaż:"));
         garazComboBox = new JComboBox<>(new String[]{"TRUE", "FALSE"});
         formPanel.add(garazComboBox);
 
@@ -72,7 +75,7 @@ public class MainWindow extends JFrame {
         maxCenaField = new JTextField();
         formPanel.add(maxCenaField);
 
-        JButton searchButton = new JButton("Szukaj mieszkan");
+        JButton searchButton = new JButton("Szukaj mieszkań");
         formPanel.add(searchButton);
 
         mainPanel.add(formPanel, BorderLayout.NORTH);
@@ -113,12 +116,13 @@ public class MainWindow extends JFrame {
             if (minCena > maxCena) {
                 JOptionPane.showMessageDialog(
                         this,
-                        "Min cena nie moze byc wieksza od max cena",
-                        "Blad danych",
+                        "Min cena nie może być większa od max cena",
+                        "Błąd danych",
                         JOptionPane.ERROR_MESSAGE
                 );
                 return;
             }
+            service.resetPreferencje();
 
             service.setPreferencje(
                     minMetraz,
@@ -135,6 +139,11 @@ public class MainWindow extends JFrame {
 
             resultArea.setText("");
 
+            if (wyniki.isEmpty()) {
+                resultArea.setText("Brak wyników");
+                return;
+            }
+
             for (Mieszkanie m : wyniki) {
                 resultArea.append(m.toString() + "\n");
             }
@@ -144,7 +153,7 @@ public class MainWindow extends JFrame {
             JOptionPane.showMessageDialog(
                     this,
                     ex.getMessage(),
-                    "Blad",
+                    "Błąd",
                     JOptionPane.ERROR_MESSAGE
             );
 

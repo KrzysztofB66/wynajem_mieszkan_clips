@@ -7,21 +7,21 @@ public class Mieszkanie {
     public int pokoje;
     public String garaz;
     public int cena;
-    public int score;
+    public int certainty;
 
     public Mieszkanie(int id,
                       int metraz,
                       int pokoje,
                       String garaz,
                       int cena,
-                      int score) {
+                      int certainty) {
 
         this.id = id;
         this.metraz = metraz;
         this.pokoje = pokoje;
         this.garaz = garaz;
         this.cena = cena;
-        this.score = score;
+        this.certainty = certainty;
     }
 
     @Override
@@ -32,7 +32,7 @@ public class Mieszkanie {
                 ", pokoje=" + pokoje +
                 ", garaz='" + garaz + '\'' +
                 ", cena=" + cena +
-                ", score=" + score +
+                ", certainty=" + certainty +
                 '}';
     }
 }
